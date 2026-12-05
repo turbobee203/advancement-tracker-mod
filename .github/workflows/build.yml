@@ -1,0 +1,81 @@
+name: Build Advancement HUD Tracker
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify Minecraft 26.3 mod
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle 9.8.2
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.8.2'
+
+      - name: Clean and compile mod
+        run: gradle --no-daemon --no-configuration-cache clean build
+
+      - name: Verify the exact 1.4.0 JAR and its config integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_version="$(sed -n 's/^mod_version=//p' gradle.properties | head -n 1)"
+          if [[ -z "$expected_version" ]]; then
+            echo "ERROR: mod_version was not found in gradle.properties."
+            exit 1
+          fi
+          candidate="build/libs/advancement-hud-tracker-${expected_version}.jar"
+          if [[ ! -f "$candidate" ]]; then
+            echo "ERROR: Expected mod JAR not found: $candidate"
+            echo "JAR files produced under build/libs:"
+            find build/libs -maxdepth 1 -type f -name '*.jar' -print | sort || true
+            exit 1
+          fi
+          python3 - "$candidate" "$expected_version" <<'PY'
+          import json, sys, zipfile
+          jar_path, expected_version = sys.argv[1], sys.argv[2]
+          required = [
+              'dev/turbobee202/advancementhud/AdvancementHudConfigScreen.class',
+              'dev/turbobee202/advancementhud/AdvancementHudModMenu.class',
+          ]
+          with zipfile.ZipFile(jar_path) as jar:
+              names = set(jar.namelist())
+              metadata = json.loads(jar.read('fabric.mod.json'))
+              actual_version = metadata.get('version')
+              if actual_version != expected_version:
+                  raise SystemExit(f'ERROR: JAR metadata version is {actual_version!r}, expected {expected_version!r}.')
+              missing = [name for name in required if name not in names]
+              if missing:
+                  raise SystemExit('ERROR: JAR is missing required config integration classes: ' + ', '.join(missing))
+              modmenu = metadata.get('entrypoints', {}).get('modmenu', [])
+              if 'dev.turbobee202.advancementhud.AdvancementHudModMenu' not in modmenu:
+                  raise SystemExit('ERROR: fabric.mod.json does not register the Mod Menu entrypoint.')
+              if 'cloth-config' not in metadata.get('depends', {}):
+                  raise SystemExit('ERROR: fabric.mod.json does not declare Cloth Config.')
+          print(f'VERIFIED: {jar_path} contains the {expected_version} metadata, Cloth Config dependency, Mod Menu entrypoint, and config screen classes.')
+          PY
+          mkdir -p artifacts
+          cp "$candidate" "artifacts/advancement-hud-tracker-${expected_version}.jar"
+          echo "Verified artifact staged: artifacts/advancement-hud-tracker-${expected_version}.jar"
+
+      - name: Upload verified mod JAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: advancement-hud-tracker-26.3-v${{ github.run_number }}
+          path: artifacts/advancement-hud-tracker-*.jar
+          if-no-files-found: error
+          retention-days: 14
