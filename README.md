@@ -24,7 +24,7 @@ The compatibility bridge is included inside `AdvancementHudClient.java` rather t
 - Java / JDK **25**
 - Fabric Loader **0.20.1 or newer**
 - Fabric API **0.166.0+26.3 or newer**
-- Cloth Config API for Fabric **26.3.161+fabric or newer** (required for the config screen)
+- Cloth Config API for Fabric **26.3.161+fabric or newer** (required for the config screen). The Maven dependency version used by Gradle is `26.3.161` (without the `+fabric` platform suffix).
 - Mod Menu **21.0.2 or newer** (optional; provides the Mods menu and config gear icon)
 - Advancements Reloaded **0.15.1+fabric-26.3** (optional, but this is the targeted companion UI)
 

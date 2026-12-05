@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.4.0
+- Corrected Cloth Config Maven version to `26.3.161`; the `+fabric` suffix is part of the Modrinth release label, not the Maven artifact version.
 - Added a Cloth Config in-game settings screen accessible from Mod Menu.
 - Exposed HUD visibility, content, layout, appearance, and pin-button settings.
 - Kept the existing JSON config file and its saved values compatible.
