@@ -1,6 +1,6 @@
-# Advancement HUD Tracker (Minecraft Java 26.3 / Fabric)
+# Advancement HUD Tracker (Minecraft Java 26.4 / Fabric)
 
-A client-side Fabric mod that pins one advancement and displays its live criteria progress on the HUD. It is designed to coexist with Advancements Reloaded 0.15.1 for Minecraft 26.3.
+A client-side Fabric mod that pins one advancement and displays its live criteria progress on the HUD. This 26.4 update is based on the confirmed working 26.3 v1.4.0 project.
 
 ## What it does
 
@@ -20,17 +20,19 @@ The compatibility bridge is included inside `AdvancementHudClient.java` rather t
 
 ## Requirements
 
-- Minecraft Java Edition **26.3**
+- Minecraft Java Edition **26.4**
 - Java / JDK **25**
 - Fabric Loader **0.20.1 or newer**
-- Fabric API **0.166.0+26.3 or newer**
+- Fabric API **0.169.2+26.4 or newer**
 - Cloth Config API for Fabric **26.3.161+fabric or newer** (required for the config screen). The Maven dependency version used by Gradle is `26.3.161` (without the `+fabric` platform suffix).
-- Mod Menu **21.0.2 or newer** (optional; provides the Mods menu and config gear icon)
+- Mod Menu **a build compatible with Minecraft 26.4** (optional; provides the Mods menu and config gear icon). At update time, the newest listed preview is **22.0.0-beta.2 for 26.4-rc-1**.
 - Advancements Reloaded **0.15.1+fabric-26.3** (optional, but this is the targeted companion UI)
+
+**Compatibility scope for this update:** Cloth Config remains at the exact existing `26.3.161` dependency, and the Advancements Reloaded version hint and reflection integration are unchanged. This update does not port either companion mod. Confirm that the companion JARs you install are usable on Minecraft 26.4; the old Advancements Reloaded 26.3 build is not being upgraded by this project.
 
 ## Build (including the no-install option)
 
-This source tree targets Minecraft 26.3, Fabric Loom `1.19-SNAPSHOT`, Java 25, and Gradle 9.8.2.
+This source tree targets Minecraft 26.4, Fabric Loom `1.19-SNAPSHOT`, Java 25, and Gradle 9.8.2.
 
 ### Option A — build online with GitHub (nothing to install on your PC)
 
@@ -41,8 +43,8 @@ The project includes `.github/workflows/build.yml`. GitHub's cloud runner instal
 3. Open the extracted project folder. Upload the project files **and the hidden `.github` folder** to the repository using **Add file → Upload files**. Make sure `.github/workflows/build.yml` is included; on Windows, enable **View → Show → Hidden items** in File Explorer if `.github` is hidden.
 4. Commit the uploaded files. The workflow starts automatically after the commit.
 5. Open the repository's **Actions** tab and select **Build Advancement HUD Tracker**. Open the newest successful run.
-6. Under **Artifacts**, download `advancement-hud-tracker-26.3` and extract it. The JAR inside is `advancement-hud-tracker-1.4.0.jar`.
-7. Put the JAR in your `.minecraft/mods` folder alongside Fabric API and Cloth Config. Install Mod Menu as well to open the in-game config screen. Advancements Reloaded `0.15.1+fabric-26.3` is the targeted companion version.
+6. Under **Artifacts**, download `advancement-hud-tracker-26.4` and extract it. The JAR inside is `advancement-hud-tracker-1.5.0.jar`.
+7. Put the JAR in your `.minecraft/mods` folder alongside Fabric API and Cloth Config. Install a Mod Menu build compatible with Minecraft 26.4 as well to open the in-game config screen. The existing Advancements Reloaded companion version/integration is intentionally unchanged from the 26.3 project.
 
 GitHub Actions does the compiling on its servers. The downloaded artifact is the compiled mod; it is not the source ZIP.
 
@@ -54,13 +56,13 @@ Use JDK 25 and Gradle 9.8.2 or newer, then run:
 gradle build
 ```
 
-Gradle needs internet access for the Fabric/Minecraft dependencies. The compiled mod JAR will be in `build/libs/advancement-hud-tracker-1.4.0.jar`.
+Gradle needs internet access for the Fabric/Minecraft dependencies. The compiled mod JAR will be in `build/libs/advancement-hud-tracker-1.5.0.jar`.
 
 **Build status:** This source update has not been compiled or runtime-tested in this environment. Use the included GitHub Actions workflow to compile it in the cloud, then test it in-game with your exact Fabric and Advancements Reloaded versions.
 
 ## Build artifact verification
 
-The GitHub Actions workflow runs a clean build and verifies the generated JAR before uploading it. It checks the embedded Fabric mod version, the Cloth Config dependency, the Mod Menu entrypoint, and both config-screen integration classes. If any check fails, the workflow fails instead of packaging an older JAR under a 1.4.0 filename.
+The GitHub Actions workflow runs a clean build and verifies the generated JAR before uploading it. It checks the embedded Fabric mod version, the Cloth Config dependency, the Mod Menu entrypoint, and both config-screen integration classes. If any check fails, the workflow fails instead of packaging an older JAR under a 1.5.0 filename.
 
 ## Configuration
 
@@ -127,8 +129,8 @@ The Java source package namespace is `dev.turbobee202` throughout the source tre
 - Advancements Reloaded selection is read through a defensive reflection bridge to tolerate screen/widget API naming changes.
 - Obsolete vanilla advancement-screen mixins have been removed.
 
-## In-game configuration (1.4.0)
+## In-game configuration (1.5.0)
 
-The mod exposes its existing `config/advancement_hud_tracker.json` settings through a Cloth Config screen. Install **Cloth Config API for Fabric 26.3** and **Mod Menu for Minecraft 26.3** alongside Fabric API. Then open **Mods → Advancement HUD Tracker → Configure** (the gear icon).
+The mod exposes its existing `config/advancement_hud_tracker.json` settings through a Cloth Config screen. Install the same **Cloth Config API for Fabric 26.3** dependency retained from v1.4.0 and a **Mod Menu build compatible with Minecraft 26.4** alongside Fabric API. Then open **Mods → Advancement HUD Tracker → Configure** (the gear icon).
 
 Settings are grouped into General, HUD Content, Position and Layout, Appearance, and Pin Button. Saving writes the same JSON config file used by previous versions, so existing settings and pinned advancements are preserved. Mod Menu is optional; without it, the mod continues to use the JSON config file.

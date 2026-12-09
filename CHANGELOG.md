@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 (Minecraft 26.4)
+- Updated the Minecraft target to 26.4.
+- Updated Fabric API to 0.169.2+26.4.
+- Updated Fabric metadata and GitHub Actions artifact verification for Minecraft 26.4.
+- Preserved all Java source, HUD behavior, config format, Cloth Config 26.3.161 dependency, and Advancements Reloaded compatibility bridge/version hint from v1.4.0.
+- Build/runtime verification still needs to be completed by the included GitHub Actions workflow and in-game testing.
+
 ## 1.4.0
 - Corrected Cloth Config Maven version to `26.3.161`; the `+fabric` suffix is part of the Modrinth release label, not the Maven artifact version.
 - Added a Cloth Config in-game settings screen accessible from Mod Menu.
