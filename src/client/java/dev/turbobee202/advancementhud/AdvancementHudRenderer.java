@@ -1,6 +1,5 @@
 package dev.turbobee202.advancementhud;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Font;
@@ -13,7 +12,7 @@ public final class AdvancementHudRenderer {
     private AdvancementHudRenderer() {
     }
 
-    public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphicsExtractor graphics) {
         TrackerConfig config = TrackerConfig.INSTANCE;
         Minecraft client = Minecraft.getInstance();
         AdvancementTracker.Snapshot snapshot = AdvancementTracker.getSnapshot();
