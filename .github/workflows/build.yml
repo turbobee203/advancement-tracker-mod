@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and verify Minecraft 26.3 mod
+    name: Build and verify Minecraft 26.4 mod
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -29,7 +29,7 @@ jobs:
       - name: Clean and compile mod
         run: gradle --no-daemon --no-configuration-cache clean build
 
-      - name: Verify the exact 1.4.0 JAR and its config integration
+      - name: Verify the exact JAR version, Minecraft target, and config integration
         shell: bash
         run: |
           set -euo pipefail
@@ -58,6 +58,15 @@ jobs:
               actual_version = metadata.get('version')
               if actual_version != expected_version:
                   raise SystemExit(f'ERROR: JAR metadata version is {actual_version!r}, expected {expected_version!r}.')
+              depends = metadata.get('depends', {})
+              if depends.get('minecraft') != '~26.4':
+                  raise SystemExit(f'ERROR: JAR Minecraft dependency is {depends.get("minecraft")!r}, expected ~26.4.')
+              if depends.get('fabric-api') != '>=0.169.0':
+                  raise SystemExit(f'ERROR: JAR Fabric API dependency is {depends.get("fabric-api")!r}, expected >=0.169.0.')
+              if depends.get('cloth-config') != '>=26.3.161':
+                  raise SystemExit('ERROR: Cloth Config dependency changed unexpectedly.')
+              if metadata.get('suggests', {}).get('advancements_reloaded') != '>=0.15.1':
+                  raise SystemExit('ERROR: Advancements Reloaded compatibility hint changed unexpectedly.')
               missing = [name for name in required if name not in names]
               if missing:
                   raise SystemExit('ERROR: JAR is missing required config integration classes: ' + ', '.join(missing))
@@ -66,7 +75,7 @@ jobs:
                   raise SystemExit('ERROR: fabric.mod.json does not register the Mod Menu entrypoint.')
               if 'cloth-config' not in metadata.get('depends', {}):
                   raise SystemExit('ERROR: fabric.mod.json does not declare Cloth Config.')
-          print(f'VERIFIED: {jar_path} contains the {expected_version} metadata, Cloth Config dependency, Mod Menu entrypoint, and config screen classes.')
+          print(f'VERIFIED: {jar_path} contains the {expected_version} / Minecraft 26.4 metadata, preserved Cloth Config and Advancements Reloaded metadata, Mod Menu entrypoint, and config screen classes.')
           PY
           mkdir -p artifacts
           cp "$candidate" "artifacts/advancement-hud-tracker-${expected_version}.jar"
@@ -75,7 +84,7 @@ jobs:
       - name: Upload verified mod JAR
         uses: actions/upload-artifact@v7
         with:
-          name: advancement-hud-tracker-26.3-v${{ github.run_number }}
+          name: advancement-hud-tracker-26.4-v${{ github.run_number }}
           path: artifacts/advancement-hud-tracker-*.jar
           if-no-files-found: error
           retention-days: 14
